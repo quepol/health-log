@@ -202,7 +202,8 @@ function addTile() {
   return tile;
 }
 
-// A quick second tap on the same button is usually a slip (or someone exploring), so ask first.
+// A second tap within a minute is usually a slip (or someone exploring), so ask first. Any later tap logs straight away.
+const AGAIN_MINUTES = 1; // a second tap sooner than this asks first
 let againAsk = null; // { itemId, minutes }
 
 function renderAgainAsk() {
@@ -221,7 +222,7 @@ function renderAgainAsk() {
 function logNow(itemId, confirmed) {
   const last = Math.max(...db.entries.filter(e => e.itemId === itemId).map(e => Date.parse(e.ts)), 0);
   const minutes = (Date.now() - last) / 60000;
-  if (!confirmed && last && minutes < 10 && minutes > -1) {
+  if (!confirmed && last && minutes < AGAIN_MINUTES && minutes > -1) {
     againAsk = { itemId, minutes };
     lastLoggedId = null; gapAsk = null;
     hideToast(); // its Undo would make "you logged it just now" wrong
